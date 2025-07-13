@@ -1,8 +1,10 @@
+// @ts-nocheck
+
 import { json } from "@remix-run/node";
 import invariant from "tiny-invariant";
 import { useLoaderData } from "@remix-run/react";
 
-import db from "../db.server";
+import db from "~/utils/db.server";
 import { getQRCodeImage } from "../models/QRCode.server";
 
 // [START loader]
@@ -27,8 +29,8 @@ export default function QRCode() {
 
   return (
     <>
-      <h1>{title}</h1>
-      <img src={image} alt={`QR Code for product`} />
+      {/* <h1>{title}</h1>
+      <img src={image} alt={`QR Code for product`} /> */}
     </>
   );
 }

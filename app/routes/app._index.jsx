@@ -1,138 +1,62 @@
+// @ts-nocheck
 import { json } from "@remix-run/node";
-import { useLoaderData, Link, useNavigate } from "@remix-run/react";
-import { authenticate } from "../shopify.server";
-import {
-  Card,
-  EmptyState,
-  Layout,
-  Page,
-  IndexTable,
-  Thumbnail,
-  Text,
-  Icon,
-  InlineStack,
-} from "@shopify/polaris";
+import { Link, useLoaderData, useNavigate } from "@remix-run/react";
+import { Page, Layout, Card, IndexTable, Button, EmptyState } from "@shopify/polaris";
+import prisma from "~/utils/db.server";
 
-import { getQRCodes } from "../models/QRCode.server";
-import { AlertDiamondIcon, ImageIcon } from "@shopify/polaris-icons";
+export const loader = async () => {
+  const qrCodes = await prisma.qRCode.findMany({ orderBy: { createdAt: "desc" } });
+  return json({ qrCodes });
+};
 
-// [START loader]
-export async function loader({ request }) {
-  const { admin, session } = await authenticate.admin(request);
-  const qrCodes = await getQRCodes(session.shop, admin.graphql);
-
-  return json({
-    qrCodes,
-  });
-}
-// [END loader]
-
-// [START empty]
-const EmptyQRCodeState = ({ onAction }) => (
-  <EmptyState
-    heading="Create unique QR codes for your product"
-    action={{
-      content: "Create QR code",
-      onAction,
-    }}
-    image="https://cdn.shopify.com/s/files/1/0262/4071/2726/files/emptystate-files.png"
-  >
-    <p>Allow customers to scan codes and buy products using their phones.</p>
-  </EmptyState>
-);
-// [END empty]
-
-function truncate(str, { length = 25 } = {}) {
-  if (!str) return "";
-  if (str.length <= length) return str;
-  return str.slice(0, length) + "…";
-}
-
-// [START table]
-const QRTable = ({ qrCodes }) => (
-  <IndexTable
-    resourceName={{
-      singular: "QR code",
-      plural: "QR codes",
-    }}
-    itemCount={qrCodes.length}
-    headings={[
-      { title: "Thumbnail", hidden: true },
-      { title: "Title" },
-      { title: "Product" },
-      { title: "Date created" },
-      { title: "Scans" },
-    ]}
-    selectable={false}
-  >
-    {qrCodes.map((qrCode) => (
-      <QRTableRow key={qrCode.id} qrCode={qrCode} />
-    ))}
-  </IndexTable>
-);
-// [END table]
-
-// [START row]
-const QRTableRow = ({ qrCode }) => (
-  <IndexTable.Row id={qrCode.id} position={qrCode.id}>
-    <IndexTable.Cell>
-      <Thumbnail
-        source={qrCode.productImage || ImageIcon}
-        alt={qrCode.productTitle}
-        size="small"
-      />
-    </IndexTable.Cell>
-    <IndexTable.Cell>
-      <Link to={`qrcodes/${qrCode.id}`}>{truncate(qrCode.title)}</Link>
-    </IndexTable.Cell>
-    <IndexTable.Cell>
-      {/* [START deleted] */}
-      {qrCode.productDeleted ? (
-        <InlineStack align="start" gap="200">
-          <span style={{ width: "20px" }}>
-            <Icon source={AlertDiamondIcon} tone="critical" />
-          </span>
-          <Text tone="critical" as="span">
-            product has been deleted
-          </Text>
-        </InlineStack>
-      ) : (
-        truncate(qrCode.productTitle)
-      )}
-      {/* [END deleted] */}
-    </IndexTable.Cell>
-    <IndexTable.Cell>
-      {new Date(qrCode.createdAt).toDateString()}
-    </IndexTable.Cell>
-    <IndexTable.Cell>{qrCode.scans}</IndexTable.Cell>
-  </IndexTable.Row>
-);
-// [END row]
-
-export default function Index() {
+export default function QRCodeList() {
   const { qrCodes } = useLoaderData();
   const navigate = useNavigate();
 
-  // [START page]
   return (
-    <Page>
-      <ui-title-bar title="QR codes">
-        <button variant="primary" onClick={() => navigate("/app/qrcodes/new")}>
-          Create QR code
-        </button>
-      </ui-title-bar>
+    <Page
+      title="Location Data"
+      primaryAction={{
+        content: "Create New Location",
+        onAction: () => navigate("/app/qrcodes/new"),
+      }}
+    >
       <Layout>
         <Layout.Section>
-          <Card padding="0">
+          <Card>
             {qrCodes.length === 0 ? (
-              <EmptyQRCodeState onAction={() => navigate("qrcodes/new")} />
+              <EmptyState heading="No Items Found">
+                <p>Click &quot;Create New Location&quot; to add your first.</p>
+              </EmptyState>
             ) : (
-              <QRTable qrCodes={qrCodes} />
+              <IndexTable
+                resourceName={{ singular: "QR Code", plural: "QR Codes" }}
+                itemCount={qrCodes.length}
+                headings={[
+                  { title: "Location" },
+                  { title: "Hashtag" },
+                  { title: "Shipping" },
+                  { title: "Created At" },
+                ]}
+                selectable={false}
+              >
+                {qrCodes.map((q, index) => (
+                  <IndexTable.Row key={q.id} id={q.id} position={index}>
+                    <IndexTable.Cell>
+                      <Link to={`/app/qrcodes/${q.id}`}>{q.location}</Link>
+                    </IndexTable.Cell>
+                    <IndexTable.Cell>
+                      <Link to={`/app/qrcodes/${q.id}`}>{q.productHandle}</Link>
+                    </IndexTable.Cell>
+                    <IndexTable.Cell>{q.hasShippingHashtag ? "Yes" : "No"}</IndexTable.Cell>
+                    <IndexTable.Cell>{new Date(q.createdAt).toLocaleDateString()}</IndexTable.Cell>
+                  </IndexTable.Row>
+                ))}
+              </IndexTable>
             )}
           </Card>
         </Layout.Section>
       </Layout>
     </Page>
   );
-  // [END page]
 }

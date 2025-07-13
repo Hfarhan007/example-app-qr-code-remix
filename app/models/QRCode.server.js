@@ -1,6 +1,6 @@
 import qrcode from "qrcode";
 import invariant from "tiny-invariant";
-import db from "../db.server";
+import db from "~/utils/db.server";
 
 // [START get-qrcode]
 export async function getQRCode(id, graphql) {
@@ -96,20 +96,25 @@ async function supplementQRCode(qrCode, graphql) {
 export function validateQRCode(data) {
   const errors = {};
 
-  if (!data.title) {
-    errors.title = "Title is required";
-  }
-
-  if (!data.productId) {
-    errors.productId = "Product is required";
-  }
-
   if (!data.destination) {
     errors.destination = "Destination is required";
   }
 
-  if (Object.keys(errors).length) {
+  if (data.destination === "location" && !data.locationUrl) {
+    errors.locationUrl = "Location URL is required";
+  }
+
+  if (data.destination === "hashtag" && !data.hashtag) {
+    errors.hashtag = "Hashtag is required";
+  }
+
+  if (data.destination === "shipping" && !data.shippingUrl) {
+    errors.shippingUrl = "Shipping URL is required";
+  }
+
+  if (Object.keys(errors).length > 0) {
     return errors;
   }
 }
+
 // [END validate-qrcode]

@@ -1,3 +1,5 @@
+// @ts-nocheck
+
 import { json } from "@remix-run/node";
 import { Outlet, useLoaderData, useRouteError } from "@remix-run/react";
 import polarisStyles from "@shopify/polaris/build/esm/styles.css";
@@ -18,9 +20,9 @@ export default function App() {
   const { apiKey } = useLoaderData();
 
   return (
-    <AppProvider isEmbeddedApp apiKey={apiKey}>
-      <Outlet />
-    </AppProvider>
+<AppProvider isEmbeddedApp apiKey={apiKey}>
+  <Outlet />
+</AppProvider>
   );
 }
 

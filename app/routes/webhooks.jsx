@@ -1,5 +1,5 @@
 import { authenticate } from "../shopify.server";
-import db from "../db.server";
+import db from "~/utils/db.server";
 
 export const action = async ({ request }) => {
   const { topic, shop, session } = await authenticate.webhook(request);

@@ -1,37 +1,27 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
-  url      = "file:dev.sqlite"
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
 }
 
 model Session {
-  id          String    @id
+  id          String   @id @default(cuid()) @map("_id")
   shop        String
   state       String
-  isOnline    Boolean   @default(false)
+  isOnline    Boolean  @default(false)
   scope       String?
   expires     DateTime?
   accessToken String
   userId      BigInt?
 }
 
-// [START qrcode-model]
 model QRCode {
-  id               Int      @id @default(autoincrement())
-  title            String
-  shop             String
-  productId        String
-  productHandle    String
-  productVariantId String
-  destination      String
-  scans            Int      @default(0)
-  createdAt        DateTime @default(now())
+  id                  String   @id @default(auto()) @map("_id") @db.ObjectId
+  location            String   @unique
+  productHandle       String
+  hasShippingHashtag  Boolean
+  createdAt           DateTime @default(now())
 }
-
-// [END qrcode-model]

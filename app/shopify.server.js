@@ -1,3 +1,4 @@
+// @ts-nocheck
 import "@shopify/shopify-app-remix/adapters/node";
 import {
   AppDistribution,
@@ -5,19 +6,22 @@ import {
   shopifyApp,
   LATEST_API_VERSION,
 } from "@shopify/shopify-app-remix/server";
-import { PrismaSessionStorage } from "@shopify/shopify-app-session-storage-prisma";
+// import { PrismaSessionStorage } from "@shopify/shopify-app-session-storage-prisma";
+import { MongoDBSessionStorage } from '@shopify/shopify-app-session-storage-mongodb'; // Correct import
+
 import { restResources } from "@shopify/shopify-api/rest/admin/2023-10";
 
-import prisma from "./db.server";
+import prisma from "~/utils/db.server";
 
 const shopify = shopifyApp({
   apiKey: process.env.SHOPIFY_API_KEY,
   apiSecretKey: process.env.SHOPIFY_API_SECRET || "",
+  shopOrigin: "bundle-build-test-shop.myshopify.com",
   apiVersion: LATEST_API_VERSION,
   scopes: process.env.SCOPES?.split(","),
-  appUrl: process.env.SHOPIFY_APP_URL || "",
+  appUrl: process.env.SHOPIFY_APP_URL || "https://infinite-options-app.fly.dev/",
   authPathPrefix: "/auth",
-  sessionStorage: new PrismaSessionStorage(prisma),
+  sessionStorage: new MongoDBSessionStorage(process.env["DATABASE_URL"]),
   distribution: AppDistribution.AppStore,
   restResources,
   webhooks: {
