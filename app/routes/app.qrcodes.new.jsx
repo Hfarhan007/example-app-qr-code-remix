@@ -14,13 +14,13 @@ import {
   Checkbox,
   Button,
   BlockStack,
-  InlineError,
 } from "@shopify/polaris";
 import { useState } from "react";
 
-// Server-side action
+/* ---------------- SERVER ACTION ---------------- */
 export const action = async ({ request }) => {
   const form = await request.formData();
+
   const location = form.get("location");
   const hashtag = form.get("hashtag");
   const shipping = form.get("shipping") === "true";
@@ -29,33 +29,46 @@ export const action = async ({ request }) => {
   if (!location) errors.location = "Location is required";
   if (!hashtag) errors.hashtag = "Hashtag is required";
 
-  if (Object.keys(errors).length) {
+  if (Object.keys(errors).length > 0) {
     return json({ errors }, { status: 400 });
   }
 
-await prisma.qRCode.upsert({
-  where: { location }, // location must now be unique
-  update: {
-    productHandle: hashtag,
-    hasShippingHashtag: shipping,
-  },
-  create: {
-    location,
-    productHandle: hashtag,
-    hasShippingHashtag: shipping,
-  },
-});
+  // 🔐 MongoDB-safe logic (NO upsert)
+  const existing = await prisma.qRCode.findFirst({
+    where: { location },
+  });
+
+  if (existing) {
+    await prisma.qRCode.update({
+      where: { id: existing.id },
+      data: {
+        productHandle: hashtag,
+        hasShippingHashtag: shipping,
+      },
+    });
+  } else {
+    await prisma.qRCode.create({
+      data: {
+        location,
+        productHandle: hashtag,
+        hasShippingHashtag: shipping,
+      },
+    });
+  }
+
   return redirect("/app");
 };
 
-// Client-side form component
+/* ---------------- CLIENT COMPONENT ---------------- */
 export default function NewQRCode() {
   const actionData = useActionData();
   const errors = actionData?.errors || {};
+
   const submit = useSubmit();
-  const nav = useNavigation();
+  const navigation = useNavigation();
   const navigate = useNavigate();
-  const isSubmitting = nav.state === "submitting";
+
+  const isSubmitting = navigation.state === "submitting";
 
   const [state, setState] = useState({
     location: "",
@@ -72,7 +85,7 @@ export default function NewQRCode() {
   }
 
   return (
-    <Page title="Add or Update QR Code">
+    <Page title="Add or Update Location">
       <Layout>
         <Layout.Section>
           <Card>
@@ -80,27 +93,38 @@ export default function NewQRCode() {
               <TextField
                 label="Location"
                 value={state.location}
-                onChange={(v) => setState({ ...state, location: v })}
+                onChange={(v) =>
+                  setState({ ...state, location: v })
+                }
                 error={errors.location}
               />
+
               <TextField
                 label="Hashtag"
                 value={state.hashtag}
-                onChange={(v) => setState({ ...state, hashtag: v })}
+                onChange={(v) =>
+                  setState({ ...state, hashtag: v })
+                }
                 error={errors.hashtag}
               />
+
               <Checkbox
                 label="Shipping"
                 checked={state.shipping}
-                onChange={(v) => setState({ ...state, shipping: v })}
+                onChange={(v) =>
+                  setState({ ...state, shipping: v })
+                }
               />
-              {errors.shipping && (
-                <InlineError message={errors.shipping} fieldID="shipping" />
-              )}
-              <Button primary loading={isSubmitting} onClick={handleSave}>
+
+              <Button
+                primary
+                loading={isSubmitting}
+                onClick={handleSave}
+              >
                 Submit
               </Button>
-              <Button onClick={() => navigate("/app")} plain>
+
+              <Button plain onClick={() => navigate("/app")}>
                 Cancel
               </Button>
             </BlockStack>

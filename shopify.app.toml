@@ -3,7 +3,7 @@
 client_id = "2c01adf1387c1446dbc70720ea6ec17e"
 name = "text-app"
 handle = "text-app-22"
-application_url = "https://combinations-belts-walks-treasury.trycloudflare.com"
+application_url = "https://tourism-eugene-zambia-bibliographic.trycloudflare.com"
 embedded = true
 
 [build]
@@ -18,7 +18,7 @@ api_version = "2025-07"
 scopes = "write_products"
 
 [auth]
-redirect_urls = ["https://combinations-belts-walks-treasury.trycloudflare.com/auth/callback", "https://combinations-belts-walks-treasury.trycloudflare.com/auth/shopify/callback", "https://combinations-belts-walks-treasury.trycloudflare.com/api/auth/callback"]
+redirect_urls = ["https://tourism-eugene-zambia-bibliographic.trycloudflare.com/auth/callback", "https://tourism-eugene-zambia-bibliographic.trycloudflare.com/auth/shopify/callback", "https://tourism-eugene-zambia-bibliographic.trycloudflare.com/api/auth/callback"]
 
 [pos]
 embedded = false

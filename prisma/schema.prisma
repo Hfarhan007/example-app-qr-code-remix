@@ -7,21 +7,13 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Session {
-  id          String   @id @default(cuid()) @map("_id")
-  shop        String
-  state       String
-  isOnline    Boolean  @default(false)
-  scope       String?
-  expires     DateTime?
-  accessToken String
-  userId      BigInt?
-}
-
 model QRCode {
-  id                  String   @id @default(auto()) @map("_id") @db.ObjectId
-  location            String   @unique
-  productHandle       String
-  hasShippingHashtag  Boolean
-  createdAt           DateTime @default(now())
+  id                 String   @id @map("_id") @db.ObjectId
+  location           String
+  productHandle      String
+  hasShippingHashtag Boolean
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([location])
 }
